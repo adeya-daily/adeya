@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برطمان الأذكار</title>
+<meta name="claude:search" content="تطبيق ويب عربي للأذكار والأدعية: برطمان لسحب القصاصات، بطاقات حسب التصنيف، قراءة متسلسلة، مفضلة، نسخ، وتقدم يومي. بألوان بيج وعاجي وذهبي.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أذكاري">
+<meta name="theme-color" content="#f6f0e6">
+<link rel="apple-touch-icon" id="ati">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f0e6;--sf:#fffdf9;--ac:#b8924a;--soft:#e6d5b2;--ink:#2b241d;--mu:#6f6253;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#201b16;--sf:#2b251e;--soft:#53462f;--ink:#f3ebdd;--mu:#bcae98;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#201b16;--sf:#2b251e;--soft:#53462f;--ink:#f3ebdd;--mu:#bcae98;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px 16px 96px}
+h1{font:400 30px Amiri,serif;margin:0 0 8px}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+small,.mu{color:var(--mu)}
+button,select{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--soft);border-radius:12px;padding:10px 14px;min-height:44px}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--soft);border-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--soft);border-radius:6px;padding:18px;margin:14px 0}
+.card p{font:21px/2 Amiri,serif;margin:6px 0 14px;white-space:pre-wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select{width:100%;margin-top:14px}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--sf);border-top:1px solid var(--soft);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;padding:8px 2px}
+.jar{display:block;margin:18px auto 6px;background:none;border:0;padding:0;width:200px}
+.lid{height:28px;margin:0 30px;background:var(--ac);border-radius:8px}
+.glass{height:220px;border:3px solid var(--soft);border-radius:40px 40px 52px 52px;background:var(--sf);display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;gap:5px;padding:20px;overflow:hidden}
+.glass span{width:38px;height:13px;background:var(--soft);border-radius:3px;transform:rotate(-18deg)}
+.glass span:nth-child(3n){transform:rotate(24deg);background:var(--ac);opacity:.6}
+.glass span:nth-child(4n){transform:rotate(5deg)}
+.shake{animation:s .4s}@keyframes s{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.center{text-align:center}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;display:none;z-index:2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>برطمان الأذكار</h1>
+<div class="bar"><i id="fill"></i></div>
+<small id="count"></small>
+<div id="view"></div>
+</main>
+<div id="toast" role="status"></div>
+<nav id="nav"></nav>
+<script>
+const C=["قبل النوم","بداية اليوم","التوكل والتفويض","تفريج الكرب","الرزق والعلم","التحصين والحفظ"];
+const D=[
+[0,"قال ﷺ: من قال حين يأوي إلى فراشه: «لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، لا حول ولا قوة إلا بالله العلي العظيم، سبحان الله والحمد لله ولا إله إلا الله والله أكبر» غُفرت ذنوبه وإن كانت مثل زبد البحر."],
+[0,"مَنْ قَالَ: لَا إِلَهَ إِلَّا اللهُ وَاللهُ أَكْبَرُ وَالْحَمْدُ للهِ وَسُبْحَانَ اللهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ كُفِّرَتْ ذُنُوبُهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ."],
+[1,"اللهم إني أستودعك يومي فأرني فيه ما يسرني وأبعد عني ما يضرني من غير شر ولا بأس إنك على كل شيء قدير."],
+[3,"﴿وَأَيّوبَ إِذ نادى رَبَّهُ أَنّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرحَمُ الرّاحِمينَ﴾ [الأنبياء: 83]."],
+[3,"اللهم إني أستغفرك من كل ذنبٍ يحولُ بيني وبين توفيقك، ومن كل ذنبٍ يعقبُ الحسرة، ويورثُ الندامة، ويحبسُ الرزق، ويردُّ الدعاء. اللهم إني أستغفرك من كل ذنبٍ يبعدني عن رحمتك، ومن كل فرضٍ تركته، ومن كل صلاةٍ أخّرتها."],
+[2,"مشاعري يا ربّ السماوات والأرض تركتها بأمانتك، لا أُهان، ولا أحير، ولا أحزن."],
+[2,"اللهم اعصم قلوبنا عن معصيتك، وارزقنا بردَ عفوك ولذة مناجاتك، ربّنا إنا نسألك حبّك ولا شيءَ أعز علينا من هذا."],
+[2,"وانزع من قلبي ما ليس لي به نصيبًا يا الله ولا تعلقني بما هو زائف وزائل ومستنزف، وارزقني بكل ما هو حنون من غير شر ولا أذى."],
+[3,"﴿رَبَّنا إِنَّكَ تَعلَمُ ما نُخفي وَما نُعلِنُ وَما يَخفى عَلَى اللَّهِ مِن شَيءٍ فِي الأَرضِ وَلا فِي السَّماءِ﴾."],
+[4,"يا رب الفلق افتح لي ما انغلق وتولّني فيمن تولّيت، ولاية أغتني بها وأكتفي لا يضرني ضارٌ ولا يمسّني نصب ولا وصب، أنت وليّي في الدنيا والآخرة، بك قوتي وكفايتي وغناي."],
+[5,"يا ودود، يا ذا العرش المجيد، يا فعال لما يريد، أسألك بعز وجهك الكريم، وبملكك الذي لا يرام، وبنور وجهك الذي ملأ أركان عرشك أن تكفيني شر هذا اللص، ثم قال: يا مغيث أغثني، يا مغيث أغثني، يا مغيث أغثني."],
+[2,"اللَّهُمَّ رحمتَك أرجو فلا تَكِلْني إلى نفسي طَرْفةَ عَينٍ وأصلِحْ لي شأني كُلَّه، لا إلهَ إلَّا أنت."],
+[2,"حسبنا الله سيؤتينا الله من فضله إنا إلى الله راغبون."],
+[1,"اللهم يا واسع الرحمة، اجعل إيماننا حيًّا لا يضعف، وأعمالنا خالصة لا تشوبها الدنيا، وقلوبنا معلّقة بك لا بغيرك، واغمرنا برحمتك التي تغيّر أقدارنا إلى خير، وتفتح لنا أبواب الطمأنينة، وتجعلنا من أهل الفوز الذين رضيت عنهم ورضوا عنك."],
+[2,"اللهم عليك توكّلتُ، وبك استعنّتُ، فاكفِني ما أهمّني، ويسّر لي أمري، وبارك لي في خطواتي، ولا تكلني إلى نفسي طرفة عين."],
+[2,"اللهم اجعل توكّلي عليك صادقًا، وثقتي بك كاملة، واصرف عني القلق والتردّد، واهدني لما فيه خيري في كل أمر."],
+[2,"اللهم إنّي فوضتُ أمري إليك، فلا تردّني خائبًا، واكتب لي من الأقدار ما هو خيرٌ لي."],
+[4,"يا رب ارزقني سكينتك وطمأنينتك التي لا تزول وأغنني بحلالك عن حرامك وبطاعتك عن معصيتك."],
+[4,"اللهم ألبسني من خزائن نعمك، وزين أيامي بعزك، وأكرمني بثراء واسع مبارك، وحظوظ جميلة في الدنيا ونعيم مقيم في الآخرة."],
+[5,"اللهم حصّن نفسي وديني وأهلي ومالي من كل عينٍ حاسدة ومن كل نفسٍ مؤذية. اللهم اكفني شرّ الحاسد إذا حسد، واصرف عني العيون التي تترصّد حياتي ورزقي. اللهم احفظني بحفظك، واحرسني بعينك التي لا تنام."],
+[5,"اللهم إنا نستعيذك من شر الهم والغم، ومن شدة البلاء والمرض، ومن ثقل الفقر والدين، ومن قسوة القلب، ومن تغير النفوس، ومن شر كل أنثى وذكر، ومن شر كل عائن وحاسد وساحر، ومن شر كل متكلم بسوء، ومن بطش الظالمين وإعراضهم، اللهم اكفنا أهل الشر ومكرهم وكيدهم وحسدهم وغيرتهم ولومهم وأذاهم."],
+[5,"اللهم إني أعوذ بك من فتنة النار وعذاب النار، وفتنة القبر وعذاب القبر، وشر فتنة الغنى وشر فتنة الفقر، اللهم إني أعوذ بك من شر فتنة المسيح الدجال، اللهم اغسل قلبي بماء الثلج والبرد، ونق قلبي من الخطايا كما نقيت الثوب الأبيض من الدنس، وباعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب، اللهم إني أعوذ بك من الكسل والمأثم والمغرم."],
+[2,"لا إله إلا الله والله أكبر ولا حول ولا قوة إلا بالله."],
+[5,"اللهم إنا نعوذ بك من قطيعة الأقرباء، ومن جفوة الأحباء ومن شماتة الأعداء. اللهم اجعلنا من الذين إذا أحسنوا استبشروا وإذا أساؤوا استغفروا."],
+[4,"اللهم ارزقني فصاحة اللسان وسحر البيان والبلاغة في التبيان والعقل والحكمة وحسن الخطاب واشرح صدري ويسر أمري واحلل عقدة من لساني يفقه قولي."],
+[5,"اللهم إني أعوذ بك من فواجع الأقدار، ومن فقد الأهل ومن حزن القلب، وحرقة الشعور، اللهم إني استودعتك نفسي وأهلي ومن أحب، ربي اكتب لي أيام جميلة أسعدني بتفاصيلها، واغمرني بخيرك الذي لا يفنى، اللهم ارزقني حظ الدنيا ونعيم الآخرة، ويسر لي أمري يا رب العالمين."],
+[5,"اللهم إني أعوذ بك من زوال نعمتك وتحول عافتك وفجاءة نقمتك وجميع سخطك، اللهم إني أسألك النعيم المقيم الذي لا يحول ولا يزول، اللهم إني أسألك عيشا قارا ورزقا دارا وابنا بارا وعملا صالحا متقبلا، اللهم إني أسألك تمام النعمة وكمال الفضل والمنة."],
+[3,"ما أصاب أحدًا قط همٌّ ولا حزنٌ، فقال: (اللهمَّ إني عبدُك، وابنُ عبدِك، وابنُ أَمَتِك، ناصيتي بيدِك، ماضٍ فيَّ حكمُك، عدلٌ فيَّ قضاؤُك، أسألُك بكلِّ اسمٍ هو لك سميتَ به نفسَك، أو علَّمتَه أحدًا من خلقِك، أو أنزلتَه في كتابِك، أو استأثرتَ به في علمِ الغيبِ عندَك، أن تجعلَ القرآنَ ربيعَ قلبي، ونورَ صدري، وجلاءَ حزني، وذَهابَ همِّي) إلا أذهبَ اللهُ همَّهُ وحزنَه، وأبدلَه مكانَه فرجًا."],
+[2,"اللهم إني توكلت عليك فأعنّي، ووفقني، واجبر خاطري جبرًا أنت وليّه، يا رب أدعوك بعزتك وجلالك أن لا تصعّب لي حاجة، ولا تعظّم علي أمرًا، ولا تحنِ لي قامة، ولا تفضح لي سرًا، ولا تكسر لي ظهرًا عاجلا غير آجل من غير شر ولا بأس."],
+[5,"اللهمَّ إنّا نَسألكَ بِعزِّك الذي لا يُرام، وبِملكِك الذي لا يُضام، وبِنُوركَ الذي مَلأَ أَركانَ عَرشِك؛ أَن تَكفينا شرَّ طوارقِ الليلِ والنهار، وأَن تَفتحَ لنا مَغالِقَ الأرزاق، وتَجبرَ كسرَ قلوبنا، وتَجعلنا في كَنَفِكَ وأمانِك."],
+[1,"اللهم اجعلنا مباركين حيث ما حللنا وحيث ما ذكرنا وحيث ما أتينا وكل وقت وحين واجعلنا ممن يمر ما يضر ويذكر بالخير ويترك أثر حسن."],
+[5,"اللهم استر علينا فوق الأرض وتحت الأرض ويوم العرض."],
+[5,"اللهم إني أعوذ بك من شر نفسي والهوى والشيطان وأعوذ بك أن نفعل ما كنا ننهى الناس عنه أو نتكلم عنه."],
+[1,"ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار وأدخلنا الجنة مع الأبرار."],
+[1,"ربي اجعلني ومن ذريتي مقيم الصلاة ربنا وتقبل دعاء."],
+[1,"ربنا هب لنا من أزواجنا وذرياتنا قرة أعين واجعلنا للمتقين إماما."],
+[5,"اللهم اكفِني شرَّ من أراد بي سوءًا، واصرفه عني، وأبعِده كما باعدتَ بين المشرق والمغرب. اللهم إني أعوذ بك من شرِّ كل ذي شر، وأعوذ بك من شرِّ ما علمتُ ومن شرِّ ما لم أعلم. اللهم اصرف عني أذى الناس وشرورهم، وأحِطني بحفظك ورحمتك."],
+[5,"اللهم من أراد بي سوءًا فاجعل كيده في نحره، واجعل تدبيره تدميرًا عليه."],
+[1,"اللهم إني أسألك الجنة وما قرب إليها من قول وعمل، وأعوذ بك من النار وما قرب إليها من قول وعمل."],
+[4,"اللهم افتح علي فتوح العارفين بحكمتك وانشر علي رحمتك وذكرني ما نسيت وأطلق لساني وقوي به عزمي بحولك وقوتك وارزقني رزقا حلالا طيبا لا أعصيك فيه فإنه لا حول ولا قوة إلا بك.",1],
+[4,"اللهم بارك لي في عملي وعلمي ووقتي ورزقي وأنر لي بصيرتي في خياراتي واختياراتي وقراراتي وعلاقاتي اللهم ألهمني الصبر والحلم والأدب في الحوار والتعامل.",2],
+[2,"اللهم إني وليتك أمري فأعوذ بك من سوء حظي وضيق صدري وفراغ صدري واجعلني يارب ممن نظرت إليه فرحمته وسمعت دعاءه فأجبته.",4],
+[5,"اللهم اكفنيهم بما شئت اللهم لا تجعل لهم علي مدخلا واجعل لي منهم مخارج حسنة عظيمة يا رب العالمين.",5],
+[4,"اللهم هب لي ملكا وجاها وهب لي مالا وافرا وهب لي تسخيرا وهب لي عونا وقوة وهب لي سعادة وما تمنيت وسخر لي الأسباب والأشخاص والأماكن، يارب ارزقني أياما طيبة أعيش فيها بقلب آمن وروح هادئة ونفس ساكنة.",6],
+[2,"اللهم يا مفتح الأبواب ويا مسبب الأسباب ويا مجيب الدعاء ويا منزل الرحمات أسألك أن توفقنا في مساعينا وتكتب لنا الخير.",6],
+[2,"اللهم أعنا على ذكرك وشكرك وحسن عبادتك، اللهم لا مانع لما أعطيت ولا معطي لما منعت ولا ينفع ذا الجد منك الجد.",7],
+[4,"اللهم ارزقني ثباتا في القول وقوة في الحق وهيبة في المظهر ووقارا في الصوت واجعلني واثقا بنفسي معتزا بديني.",7],
+[4,"اللهم إن كان رزقي في السماء فأنزله وإن كان في الأرض فأخرجه وإن كان بعيدا فقربه وإن كان قريبا فيسره وإن كان قليلا فكثره وإن كان كثيرا فبارك لي فيه.",8],
+[5,"اللهم أنت ربي لا إله إلا أنت عليك توكلت وأنت رب العرش العظيم ما شاء الله كان وما لم يشأ لم يكن ولا حول ولا قوة إلا بالله العلي العظيم، أعلم أن الله على كل شيء قدير وأن الله قد أحاط بكل شيء علما.",9],
+[5,"أثر ابن عباس: اللهم إني أسألك بنور وجهك الذي أشرقت له السماوات والأرض أن تجعلني في حرزك وحفظك وجوارك وتحت كنفك.",10]
+];
+const NOTES=["دعاء الكرب والهم (اللهم إني عبدك وابن عبدك...) من الأدعية المأثورة المشهورة في تفريج الهم.","بعض النصوص في القائمة أدعية عامة صالحة أو مقتبسة من منشورات/ملف PDF؛ يُنصح بعدم اعتماد فضائل أو أحاديث غير مؤكدة مثل حديث (لو احترقت المدينة...) المنسوب في بعض المنشورات لدعاء أبي الدرداء."];
+const $=s=>document.getElementById(s);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let st={day:today(),done:[],fav:[],pos:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('adhkar'))||{})}catch(e){}
+let tab='jar',cat=-1,pulled=null;
+const save=()=>{try{localStorage.setItem('adhkar',JSON.stringify(st))}catch(e){}};
+function roll(){if(st.day!==today()){st.day=today();st.done=[];st.pos=0;pulled=null;save();return true}}
+const card=i=>`<article class="card"><small>${C[D[i][0]]}، ${D[i][2]?'اذكار.pdf ص '+D[i][2]:'من المحادثة'}</small><p>${D[i][1]}</p><div class="row">
+<button data-a="done" data-i="${i}" class="${st.done.includes(i)?'on':''}">${st.done.includes(i)?'✓ قرأته':'تمت القراءة'}</button>
+<button data-a="fav" data-i="${i}" class="${st.fav.includes(i)?'on':''}">${st.fav.includes(i)?'★ في المفضلة':'☆ للمفضلة'}</button>
+<button data-a="copy" data-i="${i}">نسخ</button></div></article>`;
+function render(){
+ roll();
+ $('fill').style.width=st.done.length/D.length*100+'%';
+ $('count').textContent=`قرأت اليوم ${st.done.length} من ${D.length}`;
+ $('nav').innerHTML=[['jar','البرطمان'],['cards','البطاقات'],['read','متسلسلة'],['favs','المفضلة']].map(t=>`<button data-a="tab" data-i="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+ const ids=D.map((_,i)=>i).filter(i=>cat<0||D[i][0]===cat);
+ const sel=`<select id="cat" aria-label="التصنيف"><option value="-1">كل التصنيفات</option>${C.map((c,i)=>`<option value="${i}" ${i===cat?'selected':''}>${c}</option>`).join('')}</select>`;
+ let h='';
+ if(tab==='jar'){
+  const left=ids.filter(i=>!st.done.includes(i)).length;
+  h=sel+`<button class="jar" id="jar" data-a="pull" aria-label="اسحب قصاصة"><div class="lid"></div><div class="glass">${'<span></span>'.repeat(Math.min(left,28))}</div></button><p class="center mu">${left?'المس البرطمان لسحب قصاصة':'أتممت هذه الأذكار اليوم'}</p>${pulled===null?'':card(pulled)}
+  <details><summary class="mu">ملاحظات التحقق</summary>${NOTES.map(n=>`<p class="mu">${n}</p>`).join('')}</details>`;
+ }else if(tab==='cards')h=sel+ids.map(card).join('');
+ else if(tab==='read'){
+  st.pos=Math.min(st.pos,ids.length-1);
+  h=sel+`<p class="center mu">${st.pos+1} من ${ids.length}</p>`+card(ids[st.pos])+`<div class="row center"><button data-a="move" data-i="-1">السابق</button><button data-a="move" data-i="1">التالي</button></div>`;
+ }else h=st.fav.length?st.fav.map(card).join(''):'<p class="center mu">لا توجد مفضلة بعد. اضغط «☆ للمفضلة» على أي ذكر ليظهر هنا.</p>';
+ $('view').innerHTML=h;
+}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',1800)}
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);toast('تم النسخ')}
+ catch(e){const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'تم النسخ':'تعذّر النسخ، اضغط مطولًا على النص')}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ if(roll()){render();return}
+ const a=b.dataset.a,v=b.dataset.i,i=+v;
+ if(a==='tab'){tab=v;scrollTo(0,0)}
+ if(a==='done'||a==='fav'){const l=st[a];l.includes(i)?l.splice(l.indexOf(i),1):l.push(i)}
+ if(a==='copy'){copy(D[i][1]);return}
+ if(a==='move'){const n=D.filter(d=>cat<0||d[0]===cat).length;st.pos=(st.pos+i+n)%n}
+ if(a==='pull'){const p=D.map((_,j)=>j).filter(j=>(cat<0||D[j][0]===cat)&&!st.done.includes(j)&&j!==pulled);if(p.length)pulled=p[Math.random()*p.length|0];else toast('لا توجد قصاصة أخرى غير مقروءة')}
+ save();render();
+ if(a==='pull')$('jar').classList.add('shake');
+});
+document.addEventListener('change',e=>{if(e.target.id==='cat'){cat=+e.target.value;st.pos=0;pulled=null;render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roll())render()});
+const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+if(x){x.fillStyle='#f6f0e6';x.fillRect(0,0,180,180);x.fillStyle='#b8924a';x.fillRect(58,32,64,20);x.fillStyle='#e6d5b2';x.fillRect(42,58,96,92);$('ati').href=c.toDataURL()}
+render();
+</script>
+</body>
+</html>
